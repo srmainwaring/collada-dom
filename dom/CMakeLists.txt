@@ -1,5 +1,4 @@
 set(COLLADA_INTERNAL_INCLUDE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-include_directories(${COLLADA_INTERNAL_INCLUDE})
 set(COLLADA_LIBS minizip ${liburiparser_LIBRARIES} ${libpcrecpp_LIBRARIES} ${ZLIB_LIBRARIES} ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY})
 
 file(GLOB dae_files ${CMAKE_CURRENT_SOURCE_DIR}/src/dae/*.cpp)
@@ -30,6 +29,11 @@ endif()
 
 add_library(collada-dom SHARED ${COLLADA_BASE_SOURCES})
 target_link_libraries(collada-dom ${COLLADA_LIBS})
+# Set minizip includes first, then other includes, to ensure unzip.h is found before libxml2 headers
+target_include_directories(collada-dom PRIVATE
+  ${MINIZIP_INCLUDE_DIR}
+  ${COLLADA_INTERNAL_INCLUDE}
+  ${LIBXML2_INCLUDE_DIR})
 set_target_properties(collada-dom PROPERTIES
   COMPILE_FLAGS "${COLLADA_COMPILE_FLAGS}"
   LINK_FLAGS "${libpcrecpp_LDFLAGS_OTHERS}"

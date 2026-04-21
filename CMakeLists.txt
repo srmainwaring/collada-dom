@@ -201,7 +201,6 @@ endif()
 
 find_package(LibXml2)
 if( LIBXML2_FOUND )
-  include_directories(${LIBXML2_INCLUDE_DIR})
   add_definitions(${LIBXML2_DEFINITIONS} -DDOM_INCLUDE_LIBXML)
   message(STATUS "libxml2 found")
 else()
@@ -211,7 +210,6 @@ else()
     set(LIBXML2_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/dom/external-libs/libxml2-new/include)
     set(LIBXML2_DEFINITIONS)
     set(LIBXML2_FOUND 1)
-    include_directories(${LIBXML2_INCLUDE_DIR})
     add_definitions(-DDOM_INCLUDE_LIBXML)
     # have to install the DLLs
     install(DIRECTORY "${LIBXML2_LIBRARY_DIRS}/" DESTINATION lib${LIB_SUFFIX} FILES_MATCHING PATTERN "*-${MSVC_PREFIX}-*.dll")
@@ -222,7 +220,8 @@ endif()
 
 pkg_check_modules(minizip minizip)
 if(minizip_FOUND)
-  set(MINIZIP_INCLUDE_DIR ${minizip_INCLUDE_DIRS})
+  # System minizip headers may be in minizip/ subdir, so include both paths
+  set(MINIZIP_INCLUDE_DIR ${minizip_INCLUDE_DIRS} ${minizip_INCLUDE_DIRS}/minizip)
 else()
   message(STATUS "compiling minizip from sources and linking statically")
   add_subdirectory(dom/external-libs/minizip-1.1)
@@ -258,8 +257,8 @@ else()
 endif()
 
 # declare minizip/zlib before libxml2! (for some reason the precompiled libxml2 libraries have zlib.h/zconf.h)
-include_directories(BEFORE ${MINIZIP_INCLUDE_DIR})
-include_directories(BEFORE ${libpcrecpp_INCLUDE_DIRS})
+# Note: include ordering is now handled via target_include_directories in dom/CMakeLists.txt
+# to ensure proper precedence for the collada-dom target
 
 set(COLLADA_DOM_LINK_DIRS ${COLLADA_DOM_LINK_DIRS} ${libpcrecpp_LIBRARY_DIRS})
 link_directories(${COLLADA_DOM_LINK_DIRS})
